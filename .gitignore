@@ -1,0 +1,13 @@
+# Secrets and state live outside the repo (~/.config/argos, ~/.local/share/argos).
+# These are here in case someone points them at the repo by mistake.
+.env
+.env*
+!.env.example
+*.env
+vapid*.json
+*.db
+*.db-shm
+*.db-wal
+/drop/
+/Drop/
+node_modules/

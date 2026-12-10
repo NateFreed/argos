@@ -1,0 +1,66 @@
+/* Argos: shared design tokens. Owned by the coordinator; design sessions link or inline this, never edit it. */
+:root {
+  color-scheme: light dark;
+  --font: -apple-system, BlinkMacSystemFont, system-ui, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* type scale (pt ≈ px) */
+  --t-large-title: 700 30px/1.15 var(--font);
+  --t-title: 700 22px/1.2 var(--font);
+  --t-headline: 600 17px/1.3 var(--font);
+  --t-body: 400 17px/1.35 var(--font);
+  --t-callout: 400 15px/1.35 var(--font);
+  --t-footnote: 400 13px/1.3 var(--font);
+  --t-caption: 500 11px/1.2 var(--font);
+
+  /* surfaces (light) */
+  --bg: #F2F2F7;            /* grouped background */
+  --bg-elevated: #FFFFFF;   /* cards, rows */
+  --bg-sheet: #FFFFFF;
+  --fill: rgba(120,120,128,0.12);
+  --separator: rgba(60,60,67,0.18);
+  --label: #000000;
+  --label-2: rgba(60,60,67,0.65);
+  --label-3: rgba(60,60,67,0.35);
+
+  /* one accent + meaning colors */
+  --accent: #007AFF;        /* new / unread / primary action */
+  --urgent: #FF3B30;        /* reply or act today */
+  --soon: #FF9500;          /* this week */
+  --later: #8E8E93;         /* whenever */
+  --done: #34C759;          /* done */
+
+  /* agent avatar hues (fixed order: coordinator first) */
+  --agent-1: #5856D6;  --agent-2: #FF2D55;  --agent-3: #30B0C7;
+  --agent-4: #AF52DE;  --agent-5: #FF9500;  --agent-6: #34C759;
+
+  /* shape + spacing */
+  --radius-card: 14px;
+  --radius-bubble: 18px;
+  --radius-chip: 999px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;
+  --tap: 44px;
+  --shadow-float: 0 6px 20px rgba(0,0,0,0.18);
+
+  /* layout */
+  --phone-max: 700px;       /* below this width: phone layout */
+  --sidebar-w: 280px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --bg-elevated: #1C1C1E;
+    --bg-sheet: #1C1C1E;
+    --fill: rgba(118,118,128,0.24);
+    --separator: rgba(84,84,88,0.6);
+    --label: #FFFFFF;
+    --label-2: rgba(235,235,245,0.6);
+    --label-3: rgba(235,235,245,0.3);
+    --accent: #0A84FF;
+    --urgent: #FF453A;
+    --soon: #FF9F0A;
+    --later: #98989D;
+    --done: #30D158;
+  }
+}

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Argos: your own assistant, on your own box</title>
+<meta name="description" content="Argos is an open-source, self-hosted personal hub: mail, calendar and morning briefs, AI agent threads for your projects, file drop and voice, on one always-on Linux box.">
+<meta property="og:title" content="Argos">
+<meta property="og:description" content="Your own assistant, on your own box.">
+<meta property="og:image" content="https://argos.freedfamily.us/shots/sidebar.png">
+<meta name="author" content="Nathaniel Freed">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{color-scheme:light dark;--font:-apple-system,BlinkMacSystemFont,system-ui,"SF Pro Text","Helvetica Neue",sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace;
+--bg:#F2F2F7;--el:#fff;--fill:rgba(120,120,128,.12);--sep:rgba(60,60,67,.18);--label:#000;--l2:rgba(60,60,67,.65);--l3:rgba(60,60,67,.35);--accent:#007AFF;--done:#34C759;--a1:#5856D6;--a3:#30B0C7}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--el:#1C1C1E;--fill:rgba(118,118,128,.24);--sep:rgba(84,84,88,.6);--label:#fff;--l2:rgba(235,235,245,.6);--l3:rgba(235,235,245,.3);--accent:#0A84FF;--done:#30D158}}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--label);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+.nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:12px 24px;background:color-mix(in srgb,var(--el) 85%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:.5px solid var(--sep)}
+.brand{display:flex;align-items:center;gap:10px;font:700 19px var(--font);color:var(--label)}
+.links{display:flex;gap:22px;font-size:15px}.links a{color:var(--l2)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.hero{text-align:center;padding:70px 0 40px}
+.hero svg.icon{width:116px;height:116px;filter:drop-shadow(0 10px 24px rgba(122,30,44,.3))}
+.hero h1{font:800 64px/1.02 var(--font);letter-spacing:-.03em;margin:20px 0 12px}
+.hero .tag{font:600 24px/1.3 var(--font);margin:0 0 12px}
+.hero p{font:400 19px/1.5 var(--font);color:var(--l2);max-width:640px;margin:0 auto 26px}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{font:600 17px var(--font);padding:13px 22px;border-radius:999px;display:inline-flex;align-items:center;gap:8px}
+.pri{background:var(--accent);color:#fff}.sec{background:var(--fill);color:var(--accent)}
+.meta{font-size:13px;color:var(--l3);margin-top:16px}
+.desk{margin:40px auto 0;max-width:1000px;border-radius:16px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.18);border:.5px solid var(--sep)}
+.desk img{display:block;width:100%}
+section{padding:56px 0 8px}
+h2{font:700 32px/1.15 var(--font);letter-spacing:-.015em;margin:0 0 6px}
+.lead{font-size:17px;color:var(--l2);margin:0 0 22px;line-height:1.45}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card{background:var(--el);border-radius:14px}
+.feat{padding:18px 16px}
+.fi{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:#fff;margin-bottom:12px}
+.feat b{display:block;font:600 17px var(--font);margin-bottom:5px}
+.feat span{font-size:15px;line-height:1.42;color:var(--l2)}
+.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.shots figure{margin:0}
+.shots img{width:100%;display:block;border-radius:28px;border:7px solid #1b1b1d;box-shadow:0 12px 30px rgba(0,0,0,.18);background:#1b1b1d}
+.shots figcaption{text-align:center;font:600 15px var(--font);margin-top:10px}
+.shots figcaption span{display:block;font-weight:400;font-size:13px;color:var(--l2);margin-top:2px}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.why .card{padding:18px}.why b{display:block;font:600 16px var(--font);margin-bottom:4px}.why span{font-size:15px;color:var(--l2);line-height:1.42}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.step{padding:16px;display:flex;gap:12px}
+.num{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font:700 14px var(--font);display:grid;place-items:center;flex:none}
+.step b{display:block;font:600 16px var(--font);margin:3px 0 4px}.step p{margin:0 0 8px;font-size:14px;color:var(--l2);line-height:1.4}
+pre{margin:0;background:var(--fill);border-radius:10px;padding:10px 12px;font:12.5px/1.5 var(--mono);overflow-x:auto}
+code{font:.92em var(--mono);background:var(--fill);border-radius:5px;padding:1px 5px}
+pre code{background:none;padding:0}
+.req{padding:16px;margin-top:12px;font-size:14px;line-height:1.55;color:var(--l2)}.req b{color:var(--label)}
+.gh{display:flex;align-items:center;gap:16px;padding:22px;margin:40px 0 0;flex-wrap:wrap}
+.gh .t{flex:1;min-width:220px}.gh .t b{display:block;font:600 18px var(--font)}.gh .t span{font:14px var(--mono);color:var(--l2)}
+footer{padding:36px 0 50px;text-align:center;font-size:13px;color:var(--l3);line-height:1.6}
+@media (max-width:860px){.grid4,.shots{grid-template-columns:1fr 1fr}.why,.steps{grid-template-columns:1fr}.hero h1{font-size:46px}.links{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="ic" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#7A1E2C"/><g transform="translate(256 248) scale(0.8) translate(-291.8 -296.7)">
+<path fill="#fff" d="
+M298 140 L300 76 Q302 62 312 72 L350 122
+C368 120 384 128 392 136
+L436 154 Q446 158 444 168 L440 179
+L398 190 C384 194 376 202 372 214
+C376 236 380 262 382 290
+C390 326 378 348 364 358
+L368 424 C368 434 376 438 392 438 Q404 440 402 446 L340 446
+L336 374 C320 382 302 384 288 390
+C302 406 314 420 318 430 Q322 446 306 446
+L214 446 C184 446 164 424 164 386
+C164 340 186 306 222 284
+C240 270 258 250 264 222
+C270 190 282 162 298 140 Z"/>
+<path fill="#fff" d="M236 446 C164 446 112 426 90 386 Q88 376 98 380 C126 410 172 424 236 424 Z"/>
+<path fill="#7A1E2C" d="M356 149 Q370 138 386 147 Q370 157 356 149 Z"/>
+</g></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-ham" viewBox="0 0 24 24"><path d="M14 4l6 6-3 3-6-6zM11.5 9.5 4 17l3 3 7.5-7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></symbol>
+</defs></svg>
+
+<nav class="nav">
+  <a class="brand" href="#"><svg width="30" height="30"><use href="#ic"/></svg>Argos</a>
+  <div class="links"><a href="#features">Features</a><a href="#screens">Screens</a><a href="#install">Install</a><a href="#author">About</a><a href="https://github.com/NateFreed/argos">GitHub</a></div>
+</nav>
+
+<div class="wrap">
+<header class="hero">
+  <svg class="icon"><use href="#ic"/></svg>
+  <h1>Argos</h1>
+  <div class="tag">Your own assistant, on your own box.</div>
+  <p>A self-hosted hub for one person. It reads your mail, keeps your calendar, briefs you each morning, runs AI agents on your projects and talks back. It all runs on one small Linux box at home, and you reach it from your phone over your private network.</p>
+  <div class="btns">
+    <a class="btn pri" href="https://github.com/NateFreed/argos"><svg width="20" height="20"><use href="#i-gh"/></svg>View on GitHub</a>
+    <a class="btn sec" href="#install">Install</a>
+  </div>
+  <div class="meta">Open source (MIT) · Bun + TypeScript · Plain ES-module PWA, no build step · Runs on your own box</div>
+  <div class="desk"><img src="shots/sidebar.png" alt="Argos on a desktop: the sidebar, Today with tasks and a timeline, and the morning brief"></div>
+</header>
+
+<section id="features">
+  <h2>What it does</h2>
+  <p class="lead">Four parts in one app you add to your Home Screen. Each part can be turned off.</p>
+  <div class="grid4">
+    <div class="card feat"><div class="fi" style="background:var(--a1)"><svg width="22" height="22"><use href="#i-mail"/></svg></div><b>Secretary</b><span>Watches your Gmail or IMAP mail (read-only), merges all your calendars into one, keeps Today’s list of what needs you, and writes a morning and an evening brief you can read or listen to.</span></div>
+    <div class="card feat"><div class="fi" style="background:var(--a3)"><svg width="22" height="22"><use href="#i-ham"/></svg></div><b>Builder</b><span>Projects run by a team of Claude Code agents: a coordinator and helper threads that share documents, ask you questions, and wait for your tap before anything ships.</span></div>
+    <div class="card feat"><div class="fi" style="background:var(--done)"><svg width="22" height="22"><use href="#i-up"/></svg></div><b>Drop</b><span>Send a file or a note from any of your devices to the box or to a project, and get files back. Nothing passes through someone else’s cloud.</span></div>
+    <div class="card feat"><div class="fi" style="background:var(--accent)"><svg width="22" height="22"><use href="#i-mic"/></svg></div><b>Voice</b><span>Tap and talk. Speech recognition, a small model and the spoken reply run locally by default, or on any OpenAI-compatible service you choose; Claude steps in only for what needs it.</span></div>
+  </div>
+</section>
+
+<section id="screens">
+  <h2>On your phone</h2>
+  <p class="lead">Web Push to your Lock Screen and watch. Light and dark. (The screenshots use made-up data.)</p>
+  <div class="shots">
+    <figure><img src="shots/today.png" alt="Today: timeline, morning brief card and tasks" loading="lazy"><figcaption>Today<span>Calendar, tasks and the brief</span></figcaption></figure>
+    <figure><img src="shots/brief.png" alt="The morning brief, with a play button" loading="lazy"><figcaption>Morning brief<span>Read it or hear it</span></figcaption></figure>
+    <figure><img src="shots/builder.png" alt="A Builder project thread with an agent question" loading="lazy"><figcaption>Builder<span>Agents that ask before acting</span></figcaption></figure>
+    <figure><img src="shots/drop.png" alt="Drop: files sent and received" loading="lazy"><figcaption>Drop<span>Files between your devices</span></figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Why it’s built this way</h2>
+  <div class="why">
+    <div class="card"><b>Local first</b><span>Sorting, summaries, extraction, briefs and speech run on local models on the box by default (hosted models work too). Claude is called only for the decisions they can’t make, and every item shows which one handled it.</span></div>
+    <div class="card"><b>Private by default</b><span>The server listens on localhost only. Tailscale gives it HTTPS on your own network, and nothing is exposed to the internet.</span></div>
+    <div class="card"><b>Asks before acting</b><span>Agents never send mail or messages for you. Changes to the app itself ship only after you tap “Merge” on your phone, and only if the tests pass.</span></div>
+  </div>
+</section>
+
+<section id="install">
+  <h2>Install</h2>
+  <p class="lead">On an always-on Linux box with <a href="https://bun.sh">Bun</a> 1.2 or newer. No sudo needed. Every optional part stays off until you set it up.</p>
+  <div class="steps">
+    <div class="card step"><span class="num">1</span><div style="min-width:0;flex:1"><b>Get the code and run the installer</b><p>It checks Bun and Claude Code, installs dependencies, writes your settings file and a systemd user unit.</p><pre>git clone https://github.com/NateFreed/argos.git
+cd argos
+./install.sh</pre></div></div>
+    <div class="card step"><span class="num">2</span><div style="min-width:0;flex:1"><b>Start it</b><p>Settings live in <code>~/.config/argos/hub.env</code>. <code>bun run doctor</code> shows what’s on.</p><pre>systemctl --user enable --now argos
+loginctl enable-linger $USER   # keep it running when logged out</pre></div></div>
+    <div class="card step"><span class="num">3</span><div style="min-width:0;flex:1"><b>Give it HTTPS on your tailnet</b><p>The hub listens on 127.0.0.1 only. Tailscale serves it to your own devices with a real certificate.</p><pre>tailscale serve --bg --https=443 http://127.0.0.1:11500</pre></div></div>
+    <div class="card step"><span class="num">4</span><div style="min-width:0;flex:1"><b>Open it on your phone</b><p>Open <code>https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net</code>, choose Add to Home Screen, and the first-run screen asks your name.</p><pre>bun run doctor   # on the box: what’s set up</pre></div></div>
+  </div>
+  <div class="card req"><b>Optional parts.</b> <b>Agents:</b> Claude Code, signed in on the box. <b>Mail:</b> Gmail or any IMAP account, read-only, drafts only (<code>HUB_MAIL=on</code>). <b>Models and voice:</b> local Gemma, Whisper and Kokoro by default, or any OpenAI-compatible provider (<code>HUB_LLM_URL</code>, <code>HUB_STT_URL</code>, <code>HUB_TTS_URL</code>). <b>Calendar:</b> any ICS feeds. Docker: <code>docker compose up -d</code>. Details in the <a href="https://github.com/NateFreed/argos#readme">README</a>.</div>
+</section>
+
+<div class="card gh">
+  <svg width="40" height="40"><use href="#i-gh"/></svg>
+  <div class="t"><b>Open source on GitHub</b><span>github.com/NateFreed/argos</span></div>
+  <a class="btn pri" href="https://github.com/NateFreed/argos">Star and download</a>
+</div>
+
+<section id="author">
+  <h2>About the author</h2>
+  <p class="lead">Argos is built by <b>Nathaniel Freed</b> (<a href="https://github.com/NateFreed">@NateFreed</a>). It started as his own always-on home hub: one place on his phone for his day, his mail and a team of AI agents building software with him, running on a small computer at home. He opened it up so anyone can run their own.</p>
+</section>
+
+<footer>Argos is named after Odysseus’s dog, who waited twenty years and was the first to know his master on his return.<br>MIT License © 2026 Nathaniel Freed. No telemetry, no accounts; nothing leaves your box unless you ask.</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>%BOX_NAME%</title>
+  <meta name="apple-mobile-web-app-title" content="%BOX_NAME%">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/voice/voice-bridge.js" defer></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+<div id="app">
+  <aside id="side" aria-label="Sidebar">
+    <nav id="side-nav"></nav>
+    <div class="side-talk"><button type="button" class="talk-row" id="side-talk"><span class="mic-round" id="side-mic"></span><span id="talk-label">Talk to Secretary</span></button></div>
+  </aside>
+  <main id="main">
+    <div id="scroller"><div id="content"></div></div>
+  </main>
+</div>
+<nav id="tabbar" aria-label="Tabs"></nav>
+<button type="button" id="fab" aria-label="Talk to Secretary"></button>
+<button type="button" id="upd" hidden></button>
+<div id="toast" role="status"><span id="toast-t"></span><button type="button" id="toast-u" hidden>Undo</button></div>
+</body>
+</html>

@@ -1,0 +1,29 @@
+# Argos: the hub (app + Web Push), on 127.0.0.1 only. A systemd *user* unit.
+# install.sh renders this template into ~/.config/systemd/user/argos.service, filling in this
+# checkout's path, bun's path (`command -v bun`), the settings file and a PATH.
+# Put it on HTTPS for your devices with `tailscale serve` or another reverse proxy.
+
+[Unit]
+Description=Argos hub (app + Web Push) on 127.0.0.1
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=exec
+WorkingDirectory=@REPO@
+EnvironmentFile=@ENV_FILE@
+# bun's folder and ~/.local/bin (where Claude Code installs) on PATH, for the hub and its agents.
+Environment=PATH=@PATH@
+ExecStart=@BUN@ src/server.ts
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=10
+UMask=0077
+NoNewPrivileges=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=default.target

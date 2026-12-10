@@ -1,0 +1,27 @@
+{
+  "name": "argos",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A self-hosted, phone-first personal hub: a PWA with Web Push, chat threads with Claude Code agents, tasks, a calendar, file drop and optional local voice.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NateFreed/argos.git"
+  },
+  "homepage": "https://github.com/NateFreed/argos",
+  "engines": {
+    "bun": ">=1.2"
+  },
+  "scripts": {
+    "start": "bun src/server.ts",
+    "test": "bun test",
+    "icons": "bash scripts/icons.sh",
+    "doctor": "bun scripts/doctor.ts"
+  },
+  "dependencies": {
+    "ical.js": "2.2.1",
+    "imapflow": "2.12.2",
+    "postal-mime": "4.2.1"
+  }
+}

@@ -1,0 +1,26 @@
+# Argos with Docker Compose. Settings come from .env next to this file (cp .env.example .env).
+#
+# The hub only ever listens on 127.0.0.1. With host networking that is the host's own loopback, so it
+# is reachable at http://127.0.0.1:${HUB_PORT:-11500} on the host and nowhere else, exactly as without
+# Docker: put it on HTTPS with `tailscale serve` (or another reverse proxy) on the host. Local model
+# servers on the host's 127.0.0.1 are reachable the same way. (Host networking needs Linux, or
+# Docker Desktop 4.34+ with it turned on.)
+services:
+  argos:
+    build:
+      context: .
+      args:
+        INSTALL_CLAUDE: "${INSTALL_CLAUDE:-0}"
+    image: argos:local
+    env_file: .env
+    network_mode: host
+    restart: unless-stopped   # also brings it back after it exits to apply an update
+    volumes:
+      - config:/home/bun/.config/argos       # push keys (vapid.json)
+      - data:/home/bun/.local/share/argos    # database, Drop, sector and notebook folders
+      - claude:/home/bun/.claude             # Claude Code's login, settings and sessions (CLAUDE_CONFIG_DIR)
+
+volumes:
+  config:
+  data:
+  claude:
