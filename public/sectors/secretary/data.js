@@ -33,11 +33,17 @@ export const local = {
 };
 
 /* ---------- rows ---------- */
-function taskPri(t) {
+/** Colour for a due date: only overdue is red; everything due today shares one colour, whether or not it has a time. */
+export function datePri(date) {
+  const n = fmt.daysBetween(fmt.today(), date);
+  return n < 0 ? 'urgent' : n <= 6 ? 'soon' : 'later';
+}
+export function taskPri(t) {
+  if (t.due_date) { const n = fmt.daysBetween(fmt.today(), t.due_date); if (n <= 0) return n < 0 ? 'urgent' : 'soon'; }
   if (t.priority === 'urgent') return 'urgent';
   if (t.priority === 'week') return 'soon';
   if (t.priority === 'whenever') return 'later';
-  if (t.due_date) { const n = fmt.daysBetween(fmt.today(), t.due_date); return n <= 0 ? 'urgent' : n <= 6 ? 'soon' : 'later'; }
+  if (t.due_date) return datePri(t.due_date);
   return 'later';
 }
 export function dueLabel(date, time) {
@@ -106,7 +112,7 @@ function deadlineRow(d) {
   return {
     key: 'd:' + d.id, kind: 'deadline', id: d.id, title: d.courseName ? `${d.courseName}: ${d.title}` : d.title || 'Deadline',
     meta: [`Due ${date ? fmt.dayLabel(date) : ''}${!d.allDay && d.start ? ' ' + fmt.time(d.start) : ''}`, d.provenance ? d.provenance.split(' · ')[0] : ''].filter(Boolean).join(' · '),
-    pri: n <= 0 ? 'urgent' : n <= 6 ? 'soon' : 'later', dueDate: date, dueL: dueLabel(date),
+    pri: date ? datePri(date) : 'later', dueDate: date, dueL: dueLabel(date),
     engine: 'nuc', created: 0, done: !!(d.done || d.doneAt), deadline: d,
   };
 }

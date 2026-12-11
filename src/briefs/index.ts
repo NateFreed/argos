@@ -59,6 +59,7 @@ const BY_KIND: Record<BriefKind, string> = {
   morning: `This is the MORNING brief, at most 150 words.
 - The lead is one or two sentences: what kind of day it is and anything urgent.
 - Then what needs their decision, then their must-do items, then the schedule. Skip empty parts.
+- When several things are due today, name them together in the lead, most important first. Importance is stakes: money, bills, payments, legal and school deadlines outrank chores like library books. Never single out a minor chore while a bill or deadline is also due.
 - Items under "Must do today" are things they have to do today: never say nothing is urgent or the day is empty when that list has items.`,
   evening: `This is the EVENING brief, at most 120 words.
 - The lead is one or two sentences, and it starts with what needs them: the unanswered emails and open decisions under "Needs you" (count them and name the most important). If that section is empty, say nothing is waiting on them.

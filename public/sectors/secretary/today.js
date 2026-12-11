@@ -2,7 +2,7 @@
    the 8 AM–10 PM timeline, lock-ins, free gaps), the latest brief, the tile slot, then New (with
    Interested? cards), On your radar, Off your radar (collapsed) and Done today. */
 import { fill } from '/core/dom.js';
-import { loadToday, sections, local, markDone, markNotDone, setLater, LATER_CHOICES } from './data.js';
+import { taskPri, loadToday, sections, local, markDone, markNotDone, setLater, LATER_CHOICES } from './data.js';
 import { openItem, addTaskSheet } from './item.js';
 import { briefCard } from './briefs.js';
 import { loadDay, busyBlocks, isFocus } from './calendar.js';
@@ -70,7 +70,7 @@ export async function openItemByKey(ctx, key) {
   if (!r && key.startsWith('t:')) {
     const all = await ctx.soft('/api/tasks?status=all&limit=500', { tasks: [] });
     const t = (all.tasks || []).find(x => String(x.id) === key.slice(2));
-    if (t && t.id) r = { key, kind: 'task', id: t.id, title: t.title, meta: t.note || '', pri: t.priority === 'urgent' ? 'urgent' : t.priority === 'week' ? 'soon' : 'later', task: t, done: t.status === 'done' };
+    if (t && t.id) r = { key, kind: 'task', id: t.id, title: t.title, meta: t.note || '', pri: taskPri(t), task: t, done: t.status === 'done' };
   }
   if (r) openItem(r, ctx, null, d);
   else ctx.toast('That item isn’t here anymore.');

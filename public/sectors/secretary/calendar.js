@@ -4,6 +4,7 @@
 import { fill } from '/core/dom.js';
 import * as fmt from '/core/fmt.js';
 import { soft } from '/core/api.js';
+import { datePri } from './data.js';
 
 const H0 = 7 * 60, H1 = 23 * 60;
 const SRC_ICON = { 'feed-classes': 'school', 'feed-events': 'people', 'feed-personal': 'cal', 'feed-other': 'cal', 'imported-deadlines': 'school',
@@ -146,7 +147,7 @@ export function renderCalendar(el, ctx, a, b) {
   }
   function dueRow(e, withTime) {
     const done = e.done || false;
-    const p = e.date <= fmt.today() ? 'urgent' : fmt.daysBetween(fmt.today(), e.date) <= 6 ? 'soon' : 'later';
+    const p = datePri(e.date);
     return h('button', { class: 'li', type: 'button', on: { click: () => eventSheet(e, ctx, load) } },
       withTime ? h('span', { class: 'tm' }, e.allDay ? 'Due' : fmt.time(e.start)) : null,
       isDue(e) ? (done ? ic('checkc', 18, 1.8, 'g') : h('span', { class: ['pdot', p] })) : ic('cal', 16, 2, 'm'),
@@ -184,7 +185,7 @@ export function renderCalendar(el, ctx, a, b) {
     for (let k = 0; k < 7; k++) {
       const d = fmt.addDays(from, k);
       hd.push(h('div', { class: ['wkg-h', d === fmt.today() && 'today'], role: 'button', tabindex: '0', on: { click: () => { date = d; view = 'day'; seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === 'day')); load(); } } }, fmt.wd(d), h('b', null, String(Number(d.slice(8))))));
-      du.push(h('div', { class: 'wkg-d' }, dues(d).map(e => h('button', { type: 'button', on: { click: () => eventSheet(e, ctx, load) } }, isDue(e) ? h('span', { class: ['pdot', 'sm', e.date <= fmt.today() ? 'urgent' : 'soon'] }) : null, e.title))));
+      du.push(h('div', { class: 'wkg-d' }, dues(d).map(e => h('button', { type: 'button', on: { click: () => eventSheet(e, ctx, load) } }, isDue(e) ? h('span', { class: ['pdot', 'sm', e.date < fmt.today() ? 'urgent' : 'soon'] }) : null, e.title))));
       const c = h('div', { class: 'wkg-c' }); c.style.height = H + 'px';
       for (const x of lay(timed(d))) c.append(evBtn(x, d, y, ['1px', '100%'], false));
       if (d === fmt.today() && now >= H0 && now <= H1) { const n = h('div', { class: 'now-l now-l-w' }); n.style.top = y(now) + 'px'; c.append(n); }
@@ -205,7 +206,7 @@ export function renderCalendar(el, ctx, a, b) {
       g.append(h('button', { class: ['mc', d === fmt.today() && 'today', d === date && 'on', !inM && 'out'], type: 'button', 'aria-label': fmt.long(d),
         on: { click: () => { date = d; view = 'day'; seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === 'day')); load(); } } },
         h('b', null, String(Number(d.slice(8)))),
-        h('span', { class: 'mdots' }, E.slice(0, 4).map(e => h('i', { class: isDue(e) ? (e.date <= fmt.today() ? 'urgent' : 'soon') : null }))),
+        h('span', { class: 'mdots' }, E.slice(0, 4).map(e => h('i', { class: isDue(e) ? (e.date < fmt.today() ? 'urgent' : 'soon') : null }))),
         items.slice(0, 3), items.length > 3 ? h('span', { class: 'mt more' }, `+${items.length - 3} more`) : null));
     }
     return h('div', null, g, h('p', { class: 'cal-foot' }, 'Month shows deadlines and events, not classes. Tap a day to open it.'));

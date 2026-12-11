@@ -70,9 +70,17 @@ function deadlines(from: number, to: number): EvRow[] {
     ORDER BY e.start`).all({ from, to }) as EvRow[], []);
 }
 
+/** How much is riding on a due-today item: money, bills, legal and school deadlines outrank chores. Higher first. */
+export function stakes(title: string): number {
+  if (/\b(bills?|pay(ing|ment|ments)?|rent|tuition|tax(es)?|fees?|invoice|loan|mortgage|insurance|fine|deposit|refund|bank|credit|visa|passport|lease|legal|court|contract|lawyer|fafsa|financial aid|scholarship)\b|\$\d/i.test(title)) return 3;
+  if (/\b(exam|test|quiz|final|midterm|paper|essay|assignment|homework|project|thesis|application|register|registration|enroll|deadline|appointment|doctor|dentist)\b/i.test(title)) return 2;
+  return 1;
+}
+const hhmm12 = (s: string) => { const [h, m] = s.split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+
 const taskItem = (t: TaskRow, today: string, why?: string): Item => {
   const est = t.est_min_low != null && t.est_min_high != null ? `${t.est_min_low}–${t.est_min_high} min` : t.duration_min ? `${t.duration_min} min` : undefined;
-  const bits = [t.course, t.due_date ? (t.due_date === today ? "due today" : t.due_date === addDays(today, 1) ? "due tomorrow" : `due ${t.due_date}`) : null, why].filter(Boolean);
+  const bits = [t.course, t.due_date ? (t.due_date === today ? `due today${t.due_time ? " " + hhmm12(t.due_time) : ""}` : t.due_date === addDays(today, 1) ? "due tomorrow" : `due ${t.due_date}`) : null, why].filter(Boolean);
   return {
     text: clip(t.title, 120), ...(bits.length ? { detail: bits.join(" · ") } : {}), link: `#/secretary/today?task=${t.id}`,
     ...(t.units_total ? { progress: { done: t.units_done ?? 0, total: t.units_total, unit: t.unit ?? null } } : {}), ...(est ? { est } : {}),
@@ -120,8 +128,13 @@ export function gather(kind: BriefKind): Gathered {
       .get({ since: c.now() - 18 * 3_600_000 }) as { n: number; low: number | null }, { n: 0, low: 0 });
     const urgent: Item[] = [
       ...must.filter(t => t.due_date !== null && t.due_date < today).map(t => ({ ...taskItem(t, today, "overdue"), urgent: true })),
-      ...dl.filter(d => d.start < dayEnd + 86_400_000).map(d => ({ text: clip(d.title, 120), detail: `${d.course ? d.course + " · " : ""}due ${d.start < dayEnd ? "today" : "tomorrow"}`, link: `#/secretary/calendar`, urgent: true })),
-    ].slice(0, 3);
+      // Everything due today is listed together, highest stakes first (a bill before library books).
+      ...[
+        ...must.filter(t => t.due_date === today).map(t => ({ s: stakes(t.title), it: { ...taskItem(t, today), urgent: true } })),
+        ...dl.filter(d => d.start < dayEnd).map(d => ({ s: stakes(d.title) + 1, it: { text: clip(d.title, 120), detail: `${d.course ? d.course + " · " : ""}due today`, link: `#/secretary/calendar`, urgent: true } })),
+      ].sort((a, b) => b.s - a.s).map(x => x.it),
+      ...dl.filter(d => d.start >= dayEnd && d.start < dayEnd + 86_400_000).map(d => ({ text: clip(d.title, 120), detail: `${d.course ? d.course + " · " : ""}due tomorrow`, link: `#/secretary/calendar`, urgent: true })),
+    ].slice(0, 4);
     const workMin = [...must, ...rec].reduce((n, t) => n + mid(t), 0);
     const wake = [startOfDate(today, tz) + 8 * 3_600_000, startOfDate(today, tz) + 22 * 3_600_000] as const;
     const freeMin = Math.max(0, Math.round((wake[1] - wake[0]) / 60_000) - busyMinutes(todays, wake[0], wake[1]));
